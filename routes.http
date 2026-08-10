@@ -25,7 +25,7 @@ Content-Type: application/json
 ### create a new property
 POST http://localhost:3000/api/properties
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM0ODQ2NCwiZXhwIjoxNzg2OTUzMjY0fQ.j_v0vZ0RcUUsrieRAYbDbFTX6KSm-vfK2qLsX87ktXU
+Authorization: Bearer {{$dotenv jwt_token}}
 
 {
     "name":"Test Apartment",
@@ -44,16 +44,16 @@ Content-Type: application/json
 
 #### get all properties
 GET http://localhost:3000/api/properties
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM0ODY1MCwiZXhwIjoxNzg2OTUzNDUwfQ.CvQMBu7Au4oY7PXiLiu6Ydo7yJ3tXjOTCR2Vr1N-CaA
+Authorization: Bearer {{$dotenv jwt_token}}
 
 #### get a single property
 GET http://localhost:3000/api/properties/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM0ODY1MCwiZXhwIjoxNzg2OTUzNDUwfQ.CvQMBu7Au4oY7PXiLiu6Ydo7yJ3tXjOTCR2Vr1N-CaA
+Authorization: Bearer {{$dotenv jwt_token}}
 
 #### update a property  
 PUT http://localhost:3000/api/properties/1
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM0ODY1MCwiZXhwIjoxNzg2OTUzNDUwfQ.CvQMBu7Au4oY7PXiLiu6Ydo7yJ3tXjOTCR2Vr1N-CaA
+Authorization: Bearer {{$dotenv jwt_token}}
 
 {
     "name":"Updated Apartment",
@@ -62,4 +62,4 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiO
 
 #### delete a property
 DELETE http://localhost:3000/api/properties/7
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM0ODY1MCwiZXhwIjoxNzg2OTUzNDUwfQ.CvQMBu7Au4oY7PXiLiu6Ydo7yJ3tXjOTCR2Vr1N-CaA
+Authorization: Bearer {{$dotenv jwt_token}}
