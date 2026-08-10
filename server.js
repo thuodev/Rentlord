@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import pool from "./models/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import propertyRoutes from "./routes/propertyRoutes.js";
+import unitRoutes from "./routes/unitRoutes.js";
 const PORT = process.env.PORT || 3000;
 
 dotenv.config();
@@ -14,6 +15,7 @@ app.use(morgan("dev"));
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/properties", propertyRoutes);
+app.use("/api/properties/:propertyId/units", unitRoutes);
 app.get("/", (req, res) => {
   res.send(`Hello from Rentlord`);
 });
