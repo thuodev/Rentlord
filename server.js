@@ -3,7 +3,7 @@ import morgan from "morgan";
 import dotenv from "dotenv";
 import pool from "./models/db.js";
 import authRoutes from "./routes/authRoutes.js";
-
+import propertyRoutes from "./routes/propertyRoutes.js";
 const PORT = process.env.PORT || 3000;
 
 dotenv.config();
@@ -13,7 +13,7 @@ const app = express();
 app.use(morgan("dev"));
 app.use(express.json());
 app.use("/api/auth", authRoutes);
-
+app.use("/api/properties", propertyRoutes);
 app.get("/", (req, res) => {
   res.send(`Hello from Rentlord`);
 });

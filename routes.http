@@ -20,3 +20,46 @@ Content-Type: application/json
     "email": "john.doe@example.com",
     "password": "password123"
 }
+
+
+### create a new property
+POST http://localhost:3000/api/properties
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM0ODQ2NCwiZXhwIjoxNzg2OTUzMjY0fQ.j_v0vZ0RcUUsrieRAYbDbFTX6KSm-vfK2qLsX87ktXU
+
+{
+    "name":"Test Apartment",
+    "address":"123 Main St, Cityville"
+    
+}
+
+### test without authorization header
+POST http://localhost:3000/api/properties
+Content-Type: application/json
+
+{
+    "name":"Test Apartment",
+    "address":"123 Main St, Cityville"
+}
+
+#### get all properties
+GET http://localhost:3000/api/properties
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM0ODY1MCwiZXhwIjoxNzg2OTUzNDUwfQ.CvQMBu7Au4oY7PXiLiu6Ydo7yJ3tXjOTCR2Vr1N-CaA
+
+#### get a single property
+GET http://localhost:3000/api/properties/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM0ODY1MCwiZXhwIjoxNzg2OTUzNDUwfQ.CvQMBu7Au4oY7PXiLiu6Ydo7yJ3tXjOTCR2Vr1N-CaA
+
+#### update a property  
+PUT http://localhost:3000/api/properties/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM0ODY1MCwiZXhwIjoxNzg2OTUzNDUwfQ.CvQMBu7Au4oY7PXiLiu6Ydo7yJ3tXjOTCR2Vr1N-CaA
+
+{
+    "name":"Updated Apartment",
+    "address":"456 Elm St, Cityville"
+}
+
+#### delete a property
+DELETE http://localhost:3000/api/properties/7
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM0ODY1MCwiZXhwIjoxNzg2OTUzNDUwfQ.CvQMBu7Au4oY7PXiLiu6Ydo7yJ3tXjOTCR2Vr1N-CaA
