@@ -6,6 +6,8 @@ import authRoutes from "./routes/authRoutes.js";
 import propertyRoutes from "./routes/propertyRoutes.js";
 import unitRoutes from "./routes/unitRoutes.js";
 import tenantRoutes from "./routes/tenantRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
+
 const PORT = process.env.PORT || 3000;
 
 dotenv.config();
@@ -18,6 +20,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/properties", propertyRoutes);
 app.use("/api/properties/:propertyId/units", unitRoutes);
 app.use("/api/properties/:propertyId/units/:unitId/tenants", tenantRoutes);
+app.use(
+  "/api/properties/:propertyId/units/:unitId/tenants/:tenantId/payments",
+  paymentRoutes,
+);
 app.get("/", (req, res) => {
   res.send(`Hello from Rentlord`);
 });
