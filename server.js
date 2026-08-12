@@ -7,6 +7,7 @@ import propertyRoutes from "./routes/propertyRoutes.js";
 import unitRoutes from "./routes/unitRoutes.js";
 import tenantRoutes from "./routes/tenantRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
+import "./jobs/reminderJob.js"; // Import the reminder job to start it
 
 const PORT = process.env.PORT || 3000;
 
