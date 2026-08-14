@@ -4,10 +4,10 @@ POST http://localhost:3000/api/auth/register
 Content-Type: application/json
 
 {
-    "name": "John Doe",
-    "email": "john.doe@example.com",
-    "password": "password123",
-    "phone": "1234567890"
+    "name": "Samson Thuo",
+    "email": "thuosonkariuki@gmail.com",
+    "password": "admin@254",
+    "phone": "+254114071456"
 }
 
 
@@ -17,19 +17,19 @@ POST http://localhost:3000/api/auth/login
 Content-Type: application/json
 
 {
-    "email": "john.doe@example.com",
-    "password": "password123"
+    "email": "thuosonkariuki@gmail.com",
+    "password": "admin@254"
 }
 
 
 ### create a new property
 POST http://localhost:3000/api/properties
 Content-Type: application/json
-Authorization: Bearer {{$dotenv jwt_token}}
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsImVtYWlsIjoidGh1b3Nvbmthcml1a2lAZ21haWwuY29tIiwiaWF0IjoxNzg2NDQ2NTI1LCJleHAiOjE3ODcwNTEzMjV9.GbZ_6zd08K-2AQbUUKfDXdPC4OsaQUrRjTzGXW_Mlc0
 
 {
     "name":"Test Apartment",
-    "address":"123 Main St, Cityville"
+    "address":"Naivasha"
     
 }
 
@@ -63,3 +63,90 @@ Authorization: Bearer {{$dotenv jwt_token}}
 #### delete a property
 DELETE http://localhost:3000/api/properties/7
 Authorization: Bearer {{$dotenv jwt_token}}
+
+
+#### create a new unit
+POST http://localhost:3000/api/properties/15/units
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsImVtYWlsIjoidGh1b3Nvbmthcml1a2lAZ21haWwuY29tIiwiaWF0IjoxNzg2NDQ2NzgwLCJleHAiOjE3ODcwNTE1ODB9.OntFWkK79dLe9g7qiTMA2zl4ikkeNGtk3pqq6jSf9N8
+
+
+
+{
+    "house_number":"0001",
+    "rent_amount": 45000
+}
+
+#### get all units for a property
+GET http://localhost:3000/api/properties/15/units
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsImVtYWlsIjoidGh1b3Nvbmthcml1a2lAZ21haWwuY29tIiwiaWF0IjoxNzg2NDQ2NzgwLCJleHAiOjE3ODcwNTE1ODB9.OntFWkK79dLe9g7qiTMA2zl4ikkeNGtk3pqq6jSf9N8
+
+
+#### get a single unit for a property
+GET http://localhost:3000/api/properties/14/units/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM4MTc0NywiZXhwIjoxNzg2OTg2NTQ3fQ.SE2uYFA6O54SL8IX6W0QuvJmYvcijfZRF0nciA2F_Oc
+
+
+#### update a unit for a property
+PUT http://localhost:3000/api/properties/14/units/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM4MTc0NywiZXhwIjoxNzg2OTg2NTQ3fQ.SE2uYFA6O54SL8IX6W0QuvJmYvcijfZRF0nciA2F_Oc
+
+{
+    "house_number":"0001",
+    "rent_amount": 50000
+}
+
+
+#### delete a unit for a property
+DELETE http://localhost:3000/api/properties/14/units/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjM4MTc0NywiZXhwIjoxNzg2OTg2NTQ3fQ.SE2uYFA6O54SL8IX6W0QuvJmYvcijfZRF0nciA2F_Oc   
+
+
+
+#### create a new tenant for a unit
+POST http://localhost:3000/api/properties/15/units/2/tenants
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsImVtYWlsIjoidGh1b3Nvbmthcml1a2lAZ21haWwuY29tIiwiaWF0IjoxNzg2NDQ2NzgwLCJleHAiOjE3ODcwNTE1ODB9.OntFWkK79dLe9g7qiTMA2zl4ikkeNGtk3pqq6jSf9N8
+
+{
+    "name":"John Doe",
+    "phone":"123-456-7890",
+    "email":"john.doe@example.com"
+    
+}
+
+#### get all tenants for a unit
+GET http://localhost:3000/api/properties/15/units/2/tenants
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsImVtYWlsIjoidGh1b3Nvbmthcml1a2lAZ21haWwuY29tIiwiaWF0IjoxNzg2NDQ2NzgwLCJleHAiOjE3ODcwNTE1ODB9.OntFWkK79dLe9g7qiTMA2zl4ikkeNGtk3pqq6jSf9N8
+
+#### delete a tenant for a unit
+DELETE http://localhost:3000/api/properties/15/units/2/tenants/2
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsImVtYWlsIjoidGh1b3Nvbmthcml1a2lAZ21haWwuY29tIiwiaWF0IjoxNzg2NDQ2NzgwLCJleHAiOjE3ODcwNTE1ODB9.OntFWkK79dLe9g7qiTMA2zl4ikkeNGtk3pqq6jSf9N8
+
+
+
+### create payment
+POST http://localhost:3000/api/properties/15/units/2/tenants/1/payments/
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsImVtYWlsIjoidGh1b3Nvbmthcml1a2lAZ21haWwuY29tIiwiaWF0IjoxNzg2NDQ2NzgwLCJleHAiOjE3ODcwNTE1ODB9.OntFWkK79dLe9g7qiTMA2zl4ikkeNGtk3pqq6jSf9N8
+
+{
+    "month": "January",
+    "due_date": "2024-01-31",
+    "amount": 45000
+}
+
+#### get all payments for a tenant
+GET http://localhost:3000/api/properties/15/units/2/tenants/1/payments
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsImVtYWlsIjoidGh1b3Nvbmthcml1a2lAZ21haWwuY29tIiwiaWF0IjoxNzg2NDQ2NzgwLCJleHAiOjE3ODcwNTE1ODB9.OntFWkK79dLe9g7qiTMA2zl4ikkeNGtk3pqq6jSf9N8
+
+
+#### mark a payment as paid
+PATCH http://localhost:3000/api/properties/15/units/2/tenants/1/payments/1/mark-paid
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsImVtYWlsIjoidGh1b3Nvbmthcml1a2lAZ21haWwuY29tIiwiaWF0IjoxNzg2NDQ2NzgwLCJleHAiOjE3ODcwNTE1ODB9.OntFWkK79dLe9g7qiTMA2zl4ikkeNGtk3pqq6jSf9N8
+
+# {
+#     "status": "paid"
+# }

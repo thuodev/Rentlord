@@ -8,6 +8,7 @@ import unitRoutes from "./routes/unitRoutes.js";
 import tenantRoutes from "./routes/tenantRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import "./jobs/reminderJob.js"; // Import the reminder job to start it
+import publicPaymentsRoutes from "./routes/publicPaymentRoutes.js";
 
 const PORT = process.env.PORT || 3000;
 
@@ -25,6 +26,7 @@ app.use(
   "/api/properties/:propertyId/units/:unitId/tenants/:tenantId/payments",
   paymentRoutes,
 );
+app.use("/pay", publicPaymentsRoutes);
 app.get("/", (req, res) => {
   res.send(`Hello from Rentlord`);
 });
