@@ -48,7 +48,7 @@ export const triggerStkPush = async ({ phone, amount, accountReference }) => {
       PartyA: phone,
       PartyB: process.env.MPESA_SHORTCODE,
       PhoneNumber: phone,
-      CallBackURL: process.env.MPESA_CALLBACK_URL,
+      CallBackURL: `${process.env.APP_BASE_URL}/pay/callback`,
       AccountReference: accountReference,
       TransactionDesc: "Rent payment",
     },

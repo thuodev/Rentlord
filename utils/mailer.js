@@ -10,7 +10,7 @@ const transporter = nodemailer.createTransport({
 });
 
 export const sendReminderEmail = async (payment) => {
-  const payUrl = `http://localhost:3000/pay/${payment.pay_token}`;
+  const payUrl = `${process.env.APP_BASE_URL}/pay/${payment.pay_token}`;
 
   await transporter.sendMail({
     from: process.env.SMTP_USER,

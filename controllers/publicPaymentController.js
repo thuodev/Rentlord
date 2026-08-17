@@ -1,5 +1,6 @@
 import pool from "../models/db.js";
 import { triggerStkPush } from "../utils/mpesa.js";
+import { renderPaymentForm, renderMessagePage } from "../utils/paymentPage.js";
 
 // helper: normalize 07XXXXXXXX or 7XXXXXXXX into 2547XXXXXXXX
 const formatPhone = (phone) => {
@@ -10,38 +11,72 @@ const formatPhone = (phone) => {
   return cleaned;
 };
 
-export const getPaymentByToken = async (req, res) => {
+//
+
+export const getPaymentPage = async (req, res) => {
   const { payToken } = req.params;
 
   try {
     const result = await pool.query(
       `SELECT payments.*, tenants.name AS tenant_name
-            FROM payments
-            JOIN tenants ON payments.tenant_id = tenants.id
-            WHERE payments.pay_token = $1`,
+             FROM payments
+             JOIN tenants ON payments.tenant_id = tenants.id
+             WHERE pay_token = $1`,
       [payToken],
     );
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Payment link not found" });
+      return res.status(404).send(renderMessagePage("Payment link not found."));
     }
 
     const payment = result.rows[0];
 
     if (new Date() > new Date(payment.pay_token_expires_at)) {
-      return res.status(410).json({ error: "This payment link has expired" });
+      return res
+        .status(410)
+        .send(
+          renderMessagePage(
+            "This payment link has expired. Please contact your landlord.",
+          ),
+        );
     }
 
-    res.json({
-      tenant_name: payment.tenant_name,
-      amount: payment.amount,
-      month: payment.month,
-      due_date: payment.due_date,
-      status: payment.status,
-    });
+    if (payment.status === "paid") {
+      return res.send(
+        renderMessagePage(
+          `Rent for ${payment.month} has already been paid. Thank you!`,
+        ),
+      );
+    }
+
+    res.send(renderPaymentForm(payment));
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Failed to load payment" });
+    res
+      .status(500)
+      .send(
+        renderMessagePage("Something went wrong. Please try again shortly."),
+      );
+  }
+};
+
+export const getPaymentStatus = async (req, res) => {
+  const { payToken } = req.params;
+
+  try {
+    const result = await pool.query(
+      "SELECT status FROM payments WHERE pay_token = $1",
+      [payToken],
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Not found" });
+    }
+
+    res.json({ status: result.rows[0].status });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to check status" });
   }
 };
 
