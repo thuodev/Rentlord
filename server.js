@@ -9,6 +9,8 @@ import tenantRoutes from "./routes/tenantRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import "./jobs/reminderJob.js"; // Import the reminder job to start it
 import publicPaymentsRoutes from "./routes/publicPaymentRoutes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
+import cors from "cors";
 
 const PORT = process.env.PORT || 3000;
 
@@ -18,6 +20,13 @@ const app = express();
 
 app.use(morgan("dev"));
 app.use(express.json());
+
+app.use(
+  cors({
+    origin: ["http://localhost:5173", "http://localhost:5174"],
+  }),
+);
+
 app.use("/api/auth", authRoutes);
 app.use("/api/properties", propertyRoutes);
 app.use("/api/properties/:propertyId/units", unitRoutes);
@@ -27,6 +36,8 @@ app.use(
   paymentRoutes,
 );
 app.use("/pay", publicPaymentsRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+
 app.get("/", (req, res) => {
   res.send(`Hello from Rentlord`);
 });
