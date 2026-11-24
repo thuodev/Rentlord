@@ -22,7 +22,7 @@ export const getDashboardSummary = async (req, res) => {
                 payments.paid_at
              FROM properties
              JOIN units ON units.property_id = properties.id
-             LEFT JOIN tenants ON tenants.unit_id = units.tenant_id
+             LEFT JOIN tenants ON tenants.id = units.tenant_id
              LEFT JOIN payments ON payments.tenant_id = tenants.id
                 AND payments.month = trim (to_char(CURRENT_DATE, 'Month'))
              WHERE properties.landlord_id = $1
