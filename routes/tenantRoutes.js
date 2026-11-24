@@ -5,12 +5,14 @@ import {
   getTenant,
   deleteTenant,
 } from "../controllers/tenantController.js";
+import { validate } from "../middleware/validate.js";
+import { tenantSchema } from "../validation/schemas.js";
 
 const router = express.Router({ mergeParams: true });
 
 router.use(requireAuth);
 
-router.post("/", createTenant);
+router.post("/", validate(tenantSchema), createTenant);
 router.get("/", getTenant);
 router.delete("/:id", deleteTenant);
 
