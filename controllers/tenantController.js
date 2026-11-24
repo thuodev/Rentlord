@@ -23,6 +23,12 @@ export const createTenant = async (req, res) => {
     if (!owns) {
       return res.status(403).json({ error: "Access denied" });
     }
+    const unit = await pool.query("SELECT tenant_id FROM units WHERE id = $1", [
+      unitId,
+    ]);
+    if (unit.rows[0]?.tenant_id) {
+      return res.status(409).json({ error: "Unit already has a tenant" });
+    }
     await client.query("BEGIN");
 
     const tenantResult = await client.query(
