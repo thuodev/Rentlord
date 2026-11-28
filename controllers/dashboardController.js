@@ -47,3 +47,37 @@ export const getDashboardSummary = async (req, res) => {
     res.status(500).json({ error: "Failed to load dashboard summary" });
   }
 };
+
+export const getPaymentsOverview = async (req, res) => {
+  const landlord_id = req.landlord.id;
+
+  try {
+    const result = await pool.query(
+      `SELECT
+          payments.id,
+          payments.month,
+          payments.amount,
+          payments.status,
+          payments.method,
+          payments.due_date,
+          payments.paid_at,
+          tenants.name AS tenant_name,
+          units.house_number,
+          properties.id AS property_id,
+          properties.name AS property_name,
+          units.id AS unit_id
+       FROM payments
+       JOIN tenants ON tenants.id = payments.tenant_id
+       JOIN units ON units.id = payments.unit_id
+       JOIN properties ON properties.id = units.property_id
+       WHERE properties.landlord_id = $1
+       ORDER BY payments.due_date DESC`,
+      [landlord_id],
+    );
+
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to load payments" });
+  }
+};

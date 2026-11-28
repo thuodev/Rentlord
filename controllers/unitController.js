@@ -128,6 +128,19 @@ export const deleteUnit = async (req, res) => {
     if (!owns) {
       return res.status(403).json({ error: "Access denied" });
     }
+    const history = await pool.query(
+      `SELECT
+     EXISTS (SELECT 1 FROM tenants WHERE unit_id = $1) AS has_tenants,
+     EXISTS (SELECT 1 FROM payments WHERE unit_id = $1) AS has_payments`,
+      [id],
+    );
+
+    if (history.rows[0].has_tenants || history.rows[0].has_payments) {
+      return res.status(409).json({
+        error:
+          "This unit has tenant or payment history, so it can't be deleted.",
+      });
+    }
 
     const result = await pool.query(
       "DELETE FROM units WHERE id = $1 AND property_id = $2 RETURNING *",

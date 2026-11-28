@@ -84,6 +84,11 @@ export const initiateStkPush = async (req, res) => {
   const { payToken } = req.params;
   const { phone } = req.body;
 
+  let payment;
+  // true while it is safe to put the payment back to 'pending'
+  // (we marked it 'processing' but no push has been sent yet)
+  let canRelease = false;
+
   try {
     const result = await pool.query(
       "SELECT * FROM payments WHERE pay_token = $1",
@@ -94,11 +99,11 @@ export const initiateStkPush = async (req, res) => {
       return res.status(404).json({ error: "Payment link not found" });
     }
 
-    const payment = result.rows[0];
-    // --- idempotency guard #1: only act if still pending ---
+    payment = result.rows[0];
+
     if (payment.status !== "pending") {
       return res.status(409).json({
-        error: `Payment is already ${payment.status} — cannot start a new charge`,
+        error: `Payment is already ${payment.status}, cannot start a new charge`,
       });
     }
 
@@ -106,24 +111,29 @@ export const initiateStkPush = async (req, res) => {
       return res.status(410).json({ error: "This payment link has expired" });
     }
 
-    // mark as processing BEFORE calling Daraja, so a second click
-    // (even a fraction of a second later) hits the guard above, not this code
-    await pool.query(
-      "UPDATE payments SET status = 'processing' WHERE id = $1",
+    // Claim the payment in one atomic step. Only one request can flip
+    // pending -> processing, so a double tap can never send two pushes.
+    const claim = await pool.query(
+      "UPDATE payments SET status = 'processing' WHERE id = $1 AND status = 'pending' RETURNING id",
       [payment.id],
     );
 
-    // --- Daraja STK push call goes here (next step, once you have API credentials) ---
-    // const checkoutRequestId = await triggerDarajaStkPush(phone, payment.amount);
-    // await pool.query('UPDATE payments SET checkout_request_id = $1 WHERE id = $2', [checkoutRequestId, payment.id]);
-
-    const formattedPhone = formatPhone(phone);
+    if (claim.rows.length === 0) {
+      return res.status(409).json({
+        error: "A payment is already in progress for this link",
+      });
+    }
+    canRelease = true;
 
     const stkResponse = await triggerStkPush({
-      phone: formattedPhone,
+      phone: formatPhone(phone),
       amount: payment.amount,
       accountReference: `Rent-${payment.id}`,
     });
+
+    // The push is live now. From here on, do not release the payment,
+    // because the tenant could be about to pay.
+    canRelease = false;
 
     await pool.query(
       "UPDATE payments SET checkout_request_id = $1 WHERE id = $2",
@@ -131,14 +141,29 @@ export const initiateStkPush = async (req, res) => {
     );
 
     res.json({
-      message: "STK push sent — check your phone to complete payment",
+      message: "STK push sent, check your phone to complete payment",
     });
-  } catch (darajaErr) {
-    // Daraja call failed — roll back so the tenant can retry
-    await pool.query("UPDATE payments SET status = 'pending' WHERE id = $1", [
-      payment.id,
-    ]);
-    throw darajaErr; // let the outer catch log it and respond 500
+  } catch (err) {
+    console.error(
+      "STK push failed:",
+      err.response?.status,
+      err.response?.data || err.message,
+    );
+
+    if (canRelease) {
+      try {
+        await pool.query(
+          "UPDATE payments SET status = 'pending' WHERE id = $1 AND status = 'processing'",
+          [payment.id],
+        );
+      } catch (releaseErr) {
+        console.error("Could not release payment back to pending:", releaseErr);
+      }
+    }
+
+    res.status(500).json({
+      error: "Could not start the M-Pesa payment. Please try again.",
+    });
   }
 };
 

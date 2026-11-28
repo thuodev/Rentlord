@@ -10,25 +10,35 @@ export const getAccessToken = async () => {
 
   const response = await axios.get(
     `${BASE_URL}/oauth/v1/generate?grant_type=client_credentials`,
-    { headers: { Authorization: `Basic ${auth}` } },
+    { headers: { Authorization: `Basic ${auth}` }, timeout: 15000 },
   );
 
   return response.data.access_token;
 };
 
 const getTimestamp = () => {
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, "0");
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Nairobi",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+
+  const get = (type) => parts.find((p) => p.type === type).value;
+
   return (
-    now.getFullYear() +
-    pad(now.getMonth() + 1) +
-    pad(now.getDate()) +
-    pad(now.getHours()) +
-    pad(now.getMinutes()) +
-    pad(now.getSeconds())
+    get("year") +
+    get("month") +
+    get("day") +
+    get("hour") +
+    get("minute") +
+    get("second")
   );
 };
-
 export const triggerStkPush = async ({ phone, amount, accountReference }) => {
   const accessToken = await getAccessToken();
   const timestamp = getTimestamp();
@@ -52,7 +62,7 @@ export const triggerStkPush = async ({ phone, amount, accountReference }) => {
       AccountReference: accountReference,
       TransactionDesc: "Rent payment",
     },
-    { headers: { Authorization: `Bearer ${accessToken}` } },
+    { headers: { Authorization: `Bearer ${accessToken}` }, timeout: 15000 },
   );
 
   return response.data; // includes CheckoutRequestID

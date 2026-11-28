@@ -66,7 +66,7 @@ export const getTenant = async (req, res) => {
       return res.status(403).json({ error: "Access denied" });
     }
     const result = await pool.query(
-      "SELECT * FROM tenants WHERE unit_id = $1",
+      "SELECT * FROM tenants WHERE unit_id = $1 AND moved_out_at IS NULL",
       [unitId],
     );
     res.json(result.rows);
@@ -86,6 +86,15 @@ export const deleteTenant = async (req, res) => {
     const owns = await verifyUnitOwnership(unitId, propertyId, landlord_id);
     if (!owns) {
       return res.status(403).json({ error: "Access denied" });
+    }
+    const payments = await pool.query(
+      "SELECT 1 FROM payments WHERE tenant_id = $1 LIMIT 1",
+      [id],
+    );
+    if (payments.rows.length > 0) {
+      return res.status(409).json({
+        error: "This tenant has payment records, so they can't be deleted.",
+      });
     }
     await client.query("BEGIN");
 
@@ -109,6 +118,48 @@ export const deleteTenant = async (req, res) => {
     await client.query("ROLLBACK");
     console.error(err);
     res.status(500).json({ error: "Failed to delete tenant" });
+  } finally {
+    client.release();
+  }
+};
+
+export const moveOutTenant = async (req, res) => {
+  const landlord_id = req.landlord.id;
+  const { propertyId, unitId, id } = req.params;
+
+  const client = await pool.connect();
+
+  try {
+    const owns = await verifyUnitOwnership(unitId, propertyId, landlord_id);
+    if (!owns) {
+      return res.status(403).json({ error: "Access denied" });
+    }
+
+    await client.query("BEGIN");
+
+    const result = await client.query(
+      `UPDATE tenants SET moved_out_at = now()
+       WHERE id = $1 AND unit_id = $2 AND moved_out_at IS NULL
+       RETURNING *`,
+      [id, unitId],
+    );
+
+    if (result.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: "Current tenant not found" });
+    }
+
+    await client.query(
+      "UPDATE units SET tenant_id = NULL WHERE id = $1 AND tenant_id = $2",
+      [unitId, id],
+    );
+
+    await client.query("COMMIT");
+    res.json(result.rows[0]);
+  } catch (err) {
+    await client.query("ROLLBACK");
+    console.error(err);
+    res.status(500).json({ error: "Failed to move tenant out" });
   } finally {
     client.release();
   }

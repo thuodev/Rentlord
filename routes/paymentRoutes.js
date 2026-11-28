@@ -14,6 +14,6 @@ router.use(requireAuth);
 
 router.post("/", validate(paymentSchema), createPayment);
 router.get("/", getPayments);
-router.patch("/:id/mark-paid", validate(paymentSchema), markPaidManually);
+router.patch("/:id/mark-paid", markPaidManually);
 
 export default router;
